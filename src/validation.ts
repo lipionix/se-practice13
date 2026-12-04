@@ -43,9 +43,10 @@ export function validateRequest(
     )
   }
   if (minutes > MAX_DURATION_MINUTES) {
+    const detail = Number.isSafeInteger(minutes) ? ` (entered ${minutes} minutes)` : ''
     return fail(
       'INVALID_DURATION',
-      `Duration cannot exceed ${MAX_DURATION_MINUTES} minutes (entered ${minutes} minutes).`,
+      `Duration cannot exceed ${MAX_DURATION_MINUTES} minutes${detail}.`,
     )
   }
   if (start + minutes > END_OF_DAY) {

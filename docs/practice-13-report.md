@@ -84,6 +84,8 @@
 
 ![GitHub PR #3 review and approval](screenshots/github-pr-review.png)
 
+![GitHub PR #3 inline replies, formal approval, and merge](screenshots/github-pr-approval.png)
+
 ---
 
 ## 6. Test Table — Expected vs. Observed Results (Task #04)

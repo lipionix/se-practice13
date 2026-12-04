@@ -85,3 +85,53 @@ describe('review fix R1', () => {
     })
   })
 })
+
+describe('duration boundary regression tests (Issue #1, Issue #2)', () => {
+  it('duration 0 returns INVALID_DURATION with range guidance', () => {
+    expect(checkSlot({ startTime: '12:00', durationMinutes: '0', ...open })).toEqual({
+      available: false,
+      reasonCode: 'INVALID_DURATION',
+      message: 'Duration must be a whole number from 1 to 120 minutes.',
+    })
+  })
+
+  it('duration 120 is accepted as the valid upper boundary', () => {
+    expect(checkSlot({ startTime: '12:00', durationMinutes: '120', ...open })).toEqual({
+      available: true,
+      reasonCode: 'AVAILABLE',
+      message: 'Room A101 is available from 12:00 to 14:00.',
+    })
+  })
+
+  it('duration 121 returns a specific max-duration message and leaves mutable room bookings unchanged', () => {
+    const mutableRoom = {
+      ...ROOM_A101,
+      bookings: ROOM_A101.bookings.map((b) => ({ ...b })),
+    }
+    const snapshot = structuredClone(mutableRoom)
+
+    expect(checkSlot({ startTime: '12:00', durationMinutes: '121', ...open }, mutableRoom)).toEqual({
+      available: false,
+      reasonCode: 'INVALID_DURATION',
+      message: 'Duration cannot exceed 120 minutes (entered 121 minutes).',
+    })
+    expect(mutableRoom).toEqual(snapshot)
+  })
+
+  it('oversized numeric duration avoids Infinity in the validation message', () => {
+    const hugeDuration = '9'.repeat(309)
+    expect(checkSlot({ startTime: '12:00', durationMinutes: hugeDuration, ...open })).toEqual({
+      available: false,
+      reasonCode: 'INVALID_DURATION',
+      message: 'Duration cannot exceed 120 minutes.',
+    })
+  })
+
+  it('non-integer duration above 120 still returns whole-number guidance', () => {
+    expect(checkSlot({ startTime: '12:00', durationMinutes: '120.5', ...open })).toEqual({
+      available: false,
+      reasonCode: 'INVALID_DURATION',
+      message: 'Duration must be a whole number from 1 to 120 minutes.',
+    })
+  })
+})

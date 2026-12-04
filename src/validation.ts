@@ -36,10 +36,17 @@ export function validateRequest(
 
   const duration = durationMinutes.trim()
   const minutes = Number(duration)
-  if (!WHOLE_NUMBER.test(duration) || minutes < 1 || minutes > MAX_DURATION_MINUTES) {
+  if (!WHOLE_NUMBER.test(duration) || minutes < 1) {
     return fail(
       'INVALID_DURATION',
       `Duration must be a whole number from 1 to ${MAX_DURATION_MINUTES} minutes.`,
+    )
+  }
+  if (minutes > MAX_DURATION_MINUTES) {
+    const detail = Number.isSafeInteger(minutes) ? ` (entered ${minutes} minutes)` : ''
+    return fail(
+      'INVALID_DURATION',
+      `Duration cannot exceed ${MAX_DURATION_MINUTES} minutes${detail}.`,
     )
   }
   if (start + minutes > END_OF_DAY) {

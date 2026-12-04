@@ -85,3 +85,31 @@ describe('review fix R1', () => {
     })
   })
 })
+
+describe('duration boundary regression tests (Issue #1, Issue #2)', () => {
+  it('duration 0 returns INVALID_DURATION with range guidance', () => {
+    expect(checkSlot({ startTime: '12:00', durationMinutes: '0', ...open })).toEqual({
+      available: false,
+      reasonCode: 'INVALID_DURATION',
+      message: 'Duration must be a whole number from 1 to 120 minutes.',
+    })
+  })
+
+  it('duration 120 is accepted as the valid upper boundary', () => {
+    expect(checkSlot({ startTime: '12:00', durationMinutes: '120', ...open })).toEqual({
+      available: true,
+      reasonCode: 'AVAILABLE',
+      message: 'Room A101 is available from 12:00 to 14:00.',
+    })
+  })
+
+  it('duration 121 returns a specific max-duration message and leaves bookings unchanged', () => {
+    const before = JSON.stringify(ROOM_A101)
+    expect(checkSlot({ startTime: '12:00', durationMinutes: '121', ...open })).toEqual({
+      available: false,
+      reasonCode: 'INVALID_DURATION',
+      message: 'Duration cannot exceed 120 minutes (entered 121 minutes).',
+    })
+    expect(JSON.stringify(ROOM_A101)).toBe(before)
+  })
+})
